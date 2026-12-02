@@ -57,7 +57,7 @@ latest commit on `main`. It loads the whole collection, which adds roughly
 
 <!-- generated-skills:start -->
 
-Generated from 42 skills; do not hand-edit.
+Generated from 43 skills; do not hand-edit.
 Regenerate with `python3 scripts/skills_table.py`; verify with `--check`.
 Upload audit PASS = no local-machine or CLI assumptions detected; FAIL = review before using without a shell.
 
@@ -65,6 +65,7 @@ Upload audit PASS = no local-machine or CLI assumptions detected; FAIL = review 
 |---|---|
 | [`adopt-or-build`](skills/adopt-or-build/) | FAIL |
 | [`ask-a-council`](skills/ask-a-council/) | PASS |
+| [`central-hub-mcp`](skills/central-hub-mcp/) | FAIL |
 | [`close-the-loop`](skills/close-the-loop/) | PASS |
 | [`create-skill`](skills/create-skill/) | FAIL |
 | [`decide-by-variant`](skills/decide-by-variant/) | PASS |
