@@ -197,6 +197,33 @@ class SectionAndPathTests(DocsFixture):
         self.write("docs/specs/2026-01-example.md", text)
         self.assertEqual(self.rules(), [])
 
+    def test_spec_name_with_bad_month_or_full_date_fails(self) -> None:
+        spec = (self.root / "docs/specs/0001-example.md").read_text()
+        self.write("docs/specs/2026-13-example.md", spec)
+        self.write("docs/specs/2026-01-15-example.md", spec)
+        self.assertEqual(self.rules().count("bad-path"), 2)
+
+    def test_postmortem_with_impossible_date_fails(self) -> None:
+        pm = (self.root / "docs/postmortems/2026-01-15-example.md").read_text()
+        self.write("docs/postmortems/2026-02-30-example.md", pm)
+        self.assertIn("bad-path", self.rules())
+
+    def test_nested_file_in_kind_folder_fails(self) -> None:
+        self.write("docs/decisions/archive/0002-old.md", VALID_ADR)
+        self.assertIn("bad-path", self.rules())
+
+    def test_mixed_id_prefixes_in_one_kind_fail(self) -> None:
+        adr = (self.root / "docs/decisions/0001-example.md").read_text()
+        self.write("docs/decisions/0002-other.md", adr.replace("ADR-0001", "SPEC-0002"))
+        check_docs.check(self.root, write=True)
+        self.assertIn("id-prefix", self.rules())
+
+    def test_other_prefix_used_consistently_passes(self) -> None:
+        adr = self.root / "docs/decisions/0001-example.md"
+        adr.write_text(adr.read_text().replace("ADR-0001", "D-0001"))
+        check_docs.check(self.root, write=True)
+        self.assertEqual(self.rules(), [])
+
     def test_misnamed_file_in_kind_folder_fails(self) -> None:
         self.write("docs/decisions/use-postgres.md", VALID_ADR)
         self.assertIn("bad-path", self.rules())

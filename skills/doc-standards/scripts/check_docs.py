@@ -19,6 +19,7 @@ import datetime as dt
 import json
 import re
 import sys
+from collections import Counter
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from urllib.parse import unquote
@@ -48,7 +49,7 @@ KINDS = (
          ("Overview", "Components", "Data flow")),
     Kind("adr", re.compile(r"decisions/(\d{4})-[a-z0-9-]+\.md"), ("rejected", "deprecated"),
          ("Context and Problem Statement", "Considered Options", "Decision Outcome")),
-    Kind("spec", re.compile(r"specs/(\d{4}(?:-\d{2}){0,2})-[a-z0-9-]+\.md"), ("done", "dropped"),
+    Kind("spec", re.compile(r"specs/(\d{4}|\d{4}-(?:0[1-9]|1[0-2]))-[a-z][a-z0-9-]*\.md"), ("done", "dropped"),
          ("Context", "Approach", "Acceptance criteria")),
     Kind("reference", re.compile(r"reference/[a-z0-9-]+\.md")),
     Kind("runbook", re.compile(r"runbooks/[a-z0-9]+-[a-z0-9-]+\.md"), ("retired",),
@@ -286,23 +287,38 @@ def check(root: Path, docs_dir: str = "docs", write: bool = False) -> tuple[int,
     out: list[Violation] = []
     checked = 0
     records: list[tuple[str, dict]] = []
+    prefixes: dict[str, list[tuple[str, str]]] = {}
     for path in sorted(docs.rglob("*.md")):
         rel = path.relative_to(docs).as_posix()
         shown = path.relative_to(root).as_posix()
         text = path.read_text(encoding="utf-8", errors="replace")
         out.extend(check_links(root, path, shown, text))
         kind, number = classify(rel)
+        if kind and kind.name == "postmortem" and _date(number) is None:
+            kind = None
         if kind is None:
-            folder, _, name = rel.partition("/")
-            if folder in KIND_FOLDERS and "/" not in name and name != "README.md":
+            folder = rel.partition("/")[0]
+            if folder in KIND_FOLDERS and path.name != "README.md":
                 out.append(Violation(shown, 1, "bad-path",
-                                     f"file in {folder}/ does not match the {KIND_FOLDERS[folder]} naming rule"))
+                                     f"{folder}/ is flat and its files follow the {KIND_FOLDERS[folder]} naming rule"))
             continue
         checked += 1
         found, fm = check_document(shown, text, kind, number)
         out.extend(found)
+        m = NUMBERED_ID.match(str(fm.get("id", "")))
+        if number and len(number) == 4 and m:
+            prefixes.setdefault(kind.name, []).append((fm["id"][: -len(m.group(1)) - 1], shown))
         if kind.name == "adr" and fm:
             records.append((path.name, fm))
+
+    # Numbered IDs of one kind share one prefix, whichever the repository chose.
+    for name, seen in prefixes.items():
+        counts = Counter(prefix for prefix, _ in seen)
+        usual = min(counts, key=lambda p: (-counts[p], p))
+        for prefix, shown in seen:
+            if prefix != usual:
+                out.append(Violation(shown, 1, "id-prefix",
+                                     f"{name} ids in this repository use {usual}-NNNN, not {prefix}-NNNN"))
 
     if records:
         readme = docs / "decisions" / "README.md"

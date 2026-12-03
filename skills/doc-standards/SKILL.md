@@ -58,8 +58,9 @@ What each kind is for:
   rather than people, action items with owners.
 
 A file becomes a kind only by its path. Names are lowercase and
-hyphenated; `PRD.md` keeps its conventional capitals. Each kind folder may
-hold a `README.md` index. Do not invent new kind folders (`docs/adr/`,
+hyphenated, and a slug after a number or date starts with a letter;
+`PRD.md` keeps its conventional capitals. Kind folders are flat: no
+subfolders, and only a `README.md` index beside the documents. Do not invent new kind folders (`docs/adr/`,
 `docs/plans/`, `docs/how-to/`): a plan for one change is a spec, a how-to
 is a runbook, and an explanation is a reference page.
 
@@ -80,7 +81,9 @@ superseded-by: null     # optional; required once status is superseded
 ---
 ```
 
-Keep values flat: scalars and lists. Write dates unquoted. A repository
+A numbered ID's prefix is the repository's choice (`ADR-`, `D-`), but
+every numbered ID of one kind uses the same prefix. Keep values flat:
+scalars and lists. Write dates unquoted. A repository
 may add its own fields; the checker ignores fields it does not know. When
 an ID is cited from another repository, prefix it with that repository's
 name (`other-repo ADR-0004`), because numbers are only unique per
@@ -122,10 +125,11 @@ scripts/check_docs.py [root] [--docs-dir docs] [--json] [--report-only] [--write
 It checks, for each file in a kind's path: front matter present and
 readable, required fields, `kind` matching the path, status in the kind's
 set, real `YYYY-MM-DD` dates in order, a successor on superseded
-documents, numbered IDs matching file names, the kind's required `##`
+documents, numbered IDs matching file names with one prefix per kind, the kind's required `##`
 sections, and a non-empty spec acceptance-criteria list. For every
 Markdown file under `docs/` it checks that relative links resolve. It
-flags a file in a kind folder whose name breaks that kind's rule, and a
+flags a file in a kind folder, at any depth, whose path breaks that kind's
+rule (including an impossible date in a postmortem name), and a
 missing or stale decisions index. Files outside the nine kinds' paths are
 checked for links only.
 
