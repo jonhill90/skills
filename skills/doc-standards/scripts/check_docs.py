@@ -292,21 +292,21 @@ def check_glossary(rel: str, lines: list[str], first_line: int) -> list[Violatio
             out.append(Violation(rel, number, "glossary-legacy-table",
                                  "add a Status column: | Term | Status | Meaning | Source | Instead of |",
                                  "warning"))
-            continue
-        if header != GLOSSARY_HEADER:
+        elif header != GLOSSARY_HEADER:
             out.append(Violation(rel, number, "glossary-table",
                                  "a term table's header is | Term | Status | Meaning | Source | Instead of |"))
             continue
         for number, line in table[2:]:
             cells = _cells(line)
-            if len(cells) != len(GLOSSARY_HEADER):
+            if len(cells) != len(header):
                 out.append(Violation(rel, number, "glossary-row",
-                                     f"a term row has {len(GLOSSARY_HEADER)} cells, not {len(cells)}"))
+                                     f"a term row has {len(header)} cells, not {len(cells)}"))
                 continue
-            term, status = _plain(cells[0]), _plain(cells[1])
-            if not term or not _plain(cells[2]):
+            row = dict(zip(header, (_plain(c) for c in cells)))
+            term, status = row["term"], row.get("status")
+            if not term or not row["meaning"]:
                 out.append(Violation(rel, number, "glossary-row", "a term row needs a term and a meaning"))
-            if status not in TERM_STATUSES:
+            if "status" in row and status not in TERM_STATUSES:
                 out.append(Violation(rel, number, "glossary-status",
                                      f"term status {cells[1]!r} is not one of: {', '.join(TERM_STATUSES)}"))
             if term and term in seen:

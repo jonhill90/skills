@@ -333,6 +333,13 @@ class GlossaryTests(DocsFixture):
         self.assertEqual(self.glossary(table), ["glossary-legacy-table"])
         self.assertEqual(self.errors(), [])
 
+    def test_legacy_table_rows_are_checked(self) -> None:
+        head = "| Term | Meaning | Source | Instead of |\n|---|---|---|---|\n"
+        self.assertEqual(self.glossary(head + "|  |  | s | |\n"), ["glossary-legacy-table", "glossary-row"])
+        self.assertEqual(self.glossary(head + "| t | m | s |\n"), ["glossary-legacy-table", "glossary-row"])
+        self.assertEqual(self.glossary(head + "| t | m | s | |\n| T | m | s | |\n"),
+                         ["glossary-legacy-table", "glossary-duplicate-term"])
+
     def test_heading_and_bold_definitions_pass(self) -> None:
         self.assertEqual(self.glossary("### Lane\n\nAn agent session.\n\n**Gate**: the merge check.\n"), [])
 
