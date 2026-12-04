@@ -167,12 +167,12 @@ def main(argv: list[str]) -> int:
     check = "--check" in argv
     drift = []
     for name, draw in sorted(DRAWINGS.items()):
-        path, svg = HERE / name, draw()
+        path, svg = HERE / name, draw().encode("utf-8")
         if check:
-            if not path.exists() or path.read_text(encoding="utf-8") != svg:
+            if not path.exists() or path.read_bytes() != svg:
                 drift.append(name)
         else:
-            path.write_text(svg, encoding="utf-8", newline="\n")
+            path.write_bytes(svg)
     for name in drift:
         print(f"{name} is out of date; run build.py and commit the result", file=sys.stderr)
     return 1 if drift else 0

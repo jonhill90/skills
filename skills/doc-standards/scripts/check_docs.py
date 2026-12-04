@@ -92,7 +92,8 @@ LEGACY_GLOSSARY_HEADER = ("term", "meaning", "source", "instead of")
 TERM_STATUSES = ("preferred", "admitted", "deprecated")
 TABLE_ROW = re.compile(r"^\s*\|")
 TABLE_RULE = re.compile(r"^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$")
-DEFINITION = re.compile(r"^(?:###\s+\S|\s*(?:[-*+]\s+)?\*\*[^*]+\*\*)")
+TERM_HEADING = re.compile(r"^###\s+\S")
+BOLD_DEFINITION = re.compile(r"^\s*(?:[-*+]\s+)?\*\*[^*]+\*\*\s*[:\u2013\u2014-]?\s*\S")
 
 
 @dataclass
@@ -222,6 +223,13 @@ def check_glossary(rel: str, lines: list[str], first_line: int) -> list[Violatio
     out: list[Violation] = []
     tables: list[list[tuple[int, str]]] = []
     definitions, inside, fenced = 0, False, False
+    heading: tuple[int, str] | None = None  # a `### Term` still waiting for its definition
+
+    def close_heading() -> None:
+        if heading:
+            out.append(Violation(rel, heading[0], "glossary-definition",
+                                 f"term {heading[1]!r} has a heading but no definition below it"))
+
     for number, line in enumerate(lines, first_line):
         if FENCE.match(line):
             fenced = not fenced
@@ -229,17 +237,30 @@ def check_glossary(rel: str, lines: list[str], first_line: int) -> list[Violatio
         if fenced:
             continue
         if line.startswith("## "):
+            if inside:
+                close_heading()
+                heading = None
             inside = line[3:].strip().lower() == "terms"
             continue
         if not inside:
             continue
+        if TERM_HEADING.match(line):
+            close_heading()
+            heading = (number, line[4:].strip())
+            definitions += 1
+            continue
+        if line.strip() and heading:
+            heading = None
         if TABLE_ROW.match(line):
             if not tables or tables[-1][-1][0] != number - 1:
                 tables.append([])
             tables[-1].append((number, line))
-        elif DEFINITION.match(line):
+        elif BOLD_DEFINITION.match(line):
             definitions += 1
-    if not tables and not definitions:
+    if inside:
+        close_heading()
+    terms = definitions + sum(max(len(t) - 2, 0) for t in tables)
+    if not terms:
         out.append(Violation(rel, first_line, "glossary-empty",
                              "define terms in a `| Term | Status | Meaning | Source | Instead of |` table "
                              "or as `### Term` / `**Term**` entries"))

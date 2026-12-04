@@ -336,6 +336,15 @@ class GlossaryTests(DocsFixture):
     def test_heading_and_bold_definitions_pass(self) -> None:
         self.assertEqual(self.glossary("### Lane\n\nAn agent session.\n\n**Gate**: the merge check.\n"), [])
 
+    def test_header_only_table_fails(self) -> None:
+        self.assertEqual(self.glossary(self.TABLE), ["glossary-empty"])
+
+    def test_term_heading_without_definition_fails(self) -> None:
+        self.assertEqual(self.glossary("### Lane\n\n### Gate\n\nThe merge check.\n"), ["glossary-definition"])
+
+    def test_bold_term_without_definition_fails(self) -> None:
+        self.assertEqual(self.glossary("**Gate**\n"), ["glossary-empty"])
+
     def test_empty_terms_section_fails(self) -> None:
         self.assertEqual(self.glossary("TBD.\n"), ["glossary-empty"])
 
@@ -385,6 +394,9 @@ class DiagramGeneratorTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn(svg.name, result.stderr)
         self.assertIn("Browser", svg.read_text(), "--check must not rewrite")
+        self.run_build()
+        svg.write_bytes(svg.read_bytes().replace(b"\n", b"\r\n"))
+        self.assertEqual(self.run_build("--check").returncode, 1, "--check compares bytes")
         svg.unlink()
         self.assertEqual(self.run_build("--check").returncode, 1)
 
