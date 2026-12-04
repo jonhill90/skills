@@ -353,6 +353,10 @@ class GlossaryTests(DocsFixture):
         terms = "### Lane\n\n<!-- TODO -->\n\n### Gate\n\n<!--\nlater\n-->\n\n### Plate\n\nA drawing.\n"
         self.assertEqual(self.glossary(terms), ["glossary-definition", "glossary-definition"])
 
+    def test_fence_inside_a_comment_is_ignored(self) -> None:
+        terms = "<!--\n```\n-->\n\n" + self.TABLE + "| t | obsolete | m | s | |\n"
+        self.assertEqual(self.glossary(terms), ["glossary-status"])
+
     def test_table_without_separator_row_fails(self) -> None:
         table = "| Term | Status | Meaning | Source | Instead of |\n| t | preferred | m | s | |\n"
         self.assertEqual(self.glossary(table), ["glossary-table"])

@@ -233,18 +233,19 @@ def check_glossary(rel: str, lines: list[str], first_line: int) -> list[Violatio
                                  f"term {heading[1]!r} has a heading but no definition below it"))
 
     for number, line in enumerate(lines, first_line):
+        if not fenced:  # a comment hides fences; a fence hides comments
+            if commented:
+                if "-->" not in line:
+                    continue
+                commented, line = False, line.split("-->", 1)[1]
+            line = HTML_COMMENT.sub("", line)
+            if "<!--" in line:
+                commented, line = True, line.split("<!--", 1)[0]
         if FENCE.match(line):
             fenced = not fenced
             continue
         if fenced:
             continue
-        if commented:
-            if "-->" not in line:
-                continue
-            commented, line = False, line.split("-->", 1)[1]
-        line = HTML_COMMENT.sub("", line)
-        if "<!--" in line:
-            commented, line = True, line.split("<!--", 1)[0]
         if line.startswith("## "):
             if inside:
                 close_heading()
