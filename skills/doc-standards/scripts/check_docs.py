@@ -93,6 +93,7 @@ TERM_STATUSES = ("preferred", "admitted", "deprecated")
 TABLE_ROW = re.compile(r"^\s*\|")
 TABLE_RULE = re.compile(r"^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$")
 HTML_COMMENT = re.compile(r"<!--.*?-->")
+NOT_PROSE = re.compile(r"^\s*(?:#|([-*_])(?:\s*\1){2,}\s*$)")  # a heading or a thematic break
 TERM_HEADING = re.compile(r"^###\s+\S")
 BOLD_DEFINITION = re.compile(r"^\s*(?:[-*+]\s+)?\*\*[^*]+\*\*\s*[:\u2013\u2014-]?\s*\S")
 
@@ -259,7 +260,7 @@ def check_glossary(rel: str, lines: list[str], first_line: int) -> list[Violatio
             continue
         if heading and TABLE_ROW.match(line):
             heading, definitions = None, definitions - 1  # a heading over a table groups it
-        elif heading and line.strip():
+        elif heading and line.strip() and not NOT_PROSE.match(line):
             heading = None
         if TABLE_ROW.match(line):
             if not tables or tables[-1][-1][0] != number - 1:
@@ -283,6 +284,9 @@ def check_glossary(rel: str, lines: list[str], first_line: int) -> list[Violatio
         if not has_rule:
             out.append(Violation(rel, number, "glossary-table",
                                  "a term table needs a |---| separator row with one cell per column"))
+            continue
+        if len(table) < 3:
+            out.append(Violation(rel, number, "glossary-table", "a term table needs at least one term row"))
             continue
         if header == LEGACY_GLOSSARY_HEADER:
             out.append(Violation(rel, number, "glossary-legacy-table",

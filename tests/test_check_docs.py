@@ -337,7 +337,7 @@ class GlossaryTests(DocsFixture):
         self.assertEqual(self.glossary("### Lane\n\nAn agent session.\n\n**Gate**: the merge check.\n"), [])
 
     def test_header_only_table_fails(self) -> None:
-        self.assertEqual(self.glossary(self.TABLE), ["glossary-empty"])
+        self.assertEqual(self.glossary(self.TABLE), ["glossary-empty", "glossary-table"])
 
     def test_term_heading_without_definition_fails(self) -> None:
         self.assertEqual(self.glossary("### Lane\n\n### Gate\n\nThe merge check.\n"), ["glossary-definition"])
@@ -360,7 +360,14 @@ class GlossaryTests(DocsFixture):
 
     def test_heading_above_a_table_groups_it_and_is_not_a_term(self) -> None:
         self.assertEqual(self.glossary("### Infrastructure\n\n" + self.TABLE + "| t | preferred | m | s | |\n"), [])
-        self.assertEqual(self.glossary("### Infrastructure\n\n" + self.TABLE), ["glossary-empty"])
+        self.assertEqual(self.glossary("### Infrastructure\n\n" + self.TABLE), ["glossary-empty", "glossary-table"])
+
+    def test_header_only_table_fails_beside_other_definitions(self) -> None:
+        self.assertEqual(self.glossary("**Gate**: the merge check.\n\n" + self.TABLE), ["glossary-table"])
+
+    def test_rule_or_subheading_is_not_a_definition(self) -> None:
+        terms = "### Lane\n\n---\n\n### Gate\n\n#### Notes\n\n### Plate\n\nA drawing.\n"
+        self.assertEqual(self.glossary(terms), ["glossary-definition", "glossary-definition"])
 
     def test_bold_term_without_definition_fails(self) -> None:
         self.assertEqual(self.glossary("**Gate**\n"), ["glossary-empty"])
