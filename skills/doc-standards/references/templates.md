@@ -77,7 +77,7 @@ updated: 2026-01-15
 
 ## Overview
 
-<One paragraph and one diagram (text, in the page) of how the parts fit today.>
+<One paragraph and one diagram of how the parts fit today: a Mermaid block, or a generated plate (see diagrams.md).>
 
 ## Components
 
@@ -151,8 +151,10 @@ Chosen option: **<option>**, because <reason tied to the drivers>.
 
 ## Spec
 
-Path: `docs/specs/NNNN-slug.md` or `docs/specs/YYYY-MM-slug.md`. Pick one
-form per repository and keep it.
+Path: `docs/specs/NNNN-slug.md` (four-digit number, never reused), with
+`id: SPEC-NNNN` matching it. `docs/specs/README.md` may index them and is
+not numbered. The checker still accepts an older `YYYY-MM-slug.md` spec
+with a warning; give new specs the next number.
 
 ````markdown
 ---
@@ -259,7 +261,23 @@ updated: 2026-01-15
 
 ## Glossary
 
-Path: `docs/glossary.md`. One source per term; other documents link here.
+Path: `docs/glossary.md`, `id: GLOSSARY`. One source per term; other
+documents link here.
+
+The `## Terms` table follows ISO 10241-1 term entries: one row per term,
+with its status:
+
+- `preferred`: the term to use.
+- `admitted`: an accepted synonym; fine to read, prefer the preferred term
+  when writing.
+- `deprecated`: do not use; its row's **Meaning** names the preferred
+  term instead.
+
+Each term appears once. **Instead of** lists the loose words the term
+replaces, so a reviewer can search for them. A glossary may define terms
+as `### Term` headings or `**Term**:` lines instead of a table, but any
+table under `## Terms` must have exactly these five columns. The older
+four-column table (no Status) still passes with a warning.
 
 ````markdown
 ---
@@ -275,14 +293,19 @@ updated: 2026-01-15
 
 ## Terms
 
-| Term | Meaning | Source | Instead of |
-|---|---|---|---|
-| <term> | <one-sentence definition> | <standard or document it comes from> | <words not to use> |
+| Term | Status | Meaning | Source | Instead of |
+|---|---|---|---|---|
+| <term> | preferred | <one-sentence definition> | <standard or document it comes from> | <words not to use> |
+| <synonym> | admitted | Same as <term>. | <source> | |
+| <old term> | deprecated | Use <term>. | <source> | |
 ````
 
 ## Standard
 
-Path: `docs/standards/<topic>.md` or `docs/standards/NNNN-slug.md`.
+Path: `docs/standards/NNNN-slug.md` (four-digit number, never reused),
+with `id: STD-NNNN` matching it. `docs/standards/README.md` may index them
+and is not numbered. The checker still accepts an older unnumbered
+`<topic>.md` standard with a warning; give new standards the next number.
 
 ````markdown
 ---

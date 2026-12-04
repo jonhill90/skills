@@ -3,13 +3,20 @@
 
 The kind of each document comes from its path (see KINDS). For every file
 in a kind's path this checks the front matter contract, the status values,
-the dates, the required sections, and the generated decisions index. For
-every Markdown file under docs/ it checks that relative links resolve. A
-file outside every kind's path is not this check's business beyond links.
+the dates, the required sections, the glossary's term table, and the
+generated decisions index. For every Markdown file under docs/ it checks
+that relative links resolve. A file outside every kind's path is not this
+check's business beyond links.
+
+Findings are errors or warnings. Errors fail the run; warnings are printed
+but never change the exit code. A warning marks a form the standard used to
+accept and now asks to be migrated (a dated spec, an unnumbered standard,
+the four-column glossary table), so adopting a newer checker never breaks a
+repository that passed the older one.
 
 Usage: check_docs.py [root] [--docs-dir docs] [--json] [--report-only] [--write-index]
 
-Exit 0: no violations (or --report-only). 1: violations. 2: usage error.
+Exit 0: no errors (or --report-only). 1: errors. 2: usage error.
 Python standard library only, so a repository can vendor this one file.
 """
 from __future__ import annotations
@@ -34,6 +41,11 @@ class Kind:
     pattern: re.Pattern
     extra_statuses: tuple[str, ...] = ()
     sections: tuple[str, ...] = ()
+    # A fixed id prefix (SPEC, STD) for numbered files, or a fixed id.
+    id_prefix: str | None = None
+    fixed_id: str | None = None
+    # An older file-name form still accepted, with a warning to renumber.
+    legacy: re.Pattern | None = None
 
     @property
     def statuses(self) -> tuple[str, ...]:
@@ -49,14 +61,16 @@ KINDS = (
          ("Overview", "Components", "Data flow")),
     Kind("adr", re.compile(r"decisions/(\d{4})-[a-z0-9-]+\.md"), ("rejected", "deprecated"),
          ("Context and Problem Statement", "Considered Options", "Decision Outcome")),
-    Kind("spec", re.compile(r"specs/(\d{4}|\d{4}-(?:0[1-9]|1[0-2]))-[a-z][a-z0-9-]*\.md"), ("done", "dropped"),
-         ("Context", "Approach", "Acceptance criteria")),
+    Kind("spec", re.compile(r"specs/(\d{4})-[a-z][a-z0-9-]*\.md"), ("done", "dropped"),
+         ("Context", "Approach", "Acceptance criteria"), id_prefix="SPEC",
+         legacy=re.compile(r"specs/(\d{4}-(?:0[1-9]|1[0-2]))-[a-z][a-z0-9-]*\.md")),
     Kind("reference", re.compile(r"reference/[a-z0-9-]+\.md")),
     Kind("runbook", re.compile(r"runbooks/[a-z0-9]+-[a-z0-9-]+\.md"), ("retired",),
          ("Prerequisites", "Steps", "If it fails", "Cleanup")),
-    Kind("glossary", re.compile(r"glossary\.md"), (), ("Terms",)),
-    Kind("standard", re.compile(r"standards/(?:(\d{4})-)?[a-z0-9-]+\.md"), ("deprecated", "retired"),
-         ("Rule", "Rationale", "How it is checked")),
+    Kind("glossary", re.compile(r"glossary\.md"), (), ("Terms",), fixed_id="GLOSSARY"),
+    Kind("standard", re.compile(r"standards/(\d{4})-[a-z][a-z0-9-]*\.md"), ("deprecated", "retired"),
+         ("Rule", "Rationale", "How it is checked"), id_prefix="STD",
+         legacy=re.compile(r"standards/(?!\d{4}-)()[a-z0-9-]+\.md")),
     Kind("postmortem", re.compile(r"postmortems/(\d{4}-\d{2}-\d{2})-[a-z0-9-]+\.md"), (),
          ("Summary", "Impact", "Timeline", "Root cause", "Action items")),
 )
@@ -72,6 +86,13 @@ INLINE_LINK = re.compile(r"\]\(\s*<?([^)\s>]+)>?(?:\s+[\"'][^)]*)?\)")
 REF_LINK = re.compile(r"^\s*\[[^\]]+\]:\s*<?(\S+?)>?(?:\s|$)")
 CODE_SPAN = re.compile(r"`[^`]*`")
 SCHEME = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
+# ISO 10241-1 term entries: a designation, its status, a definition, a source.
+GLOSSARY_HEADER = ("term", "status", "meaning", "source", "instead of")
+LEGACY_GLOSSARY_HEADER = ("term", "meaning", "source", "instead of")
+TERM_STATUSES = ("preferred", "admitted", "deprecated")
+TABLE_ROW = re.compile(r"^\s*\|")
+TABLE_RULE = re.compile(r"^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$")
+DEFINITION = re.compile(r"^(?:###\s+\S|\s*(?:[-*+]\s+)?\*\*[^*]+\*\*)")
 
 
 @dataclass
@@ -80,6 +101,7 @@ class Violation:
     line: int
     rule: str
     message: str
+    severity: str = "error"
 
 
 class FrontMatterError(ValueError):
@@ -149,12 +171,16 @@ def parse_front_matter(text: str) -> tuple[dict | None, int]:
     return data, end + 2
 
 
-def classify(rel: str) -> tuple[Kind | None, str | None]:
+def classify(rel: str) -> tuple[Kind | None, str | None, bool]:
+    """Return (kind, leading number or date, whether the name is a legacy form)."""
     for kind in KINDS:
         m = kind.pattern.fullmatch(rel)
         if m:
-            return kind, (m.group(1) if m.groups() else None)
-    return None, None
+            return kind, (m.group(1) if m.groups() else None), False
+        m = kind.legacy.fullmatch(rel) if kind.legacy else None
+        if m:
+            return kind, (m.group(1) or None), True
+    return None, None, False
 
 
 def headings(lines: list[str]) -> list[str]:
@@ -180,6 +206,78 @@ def section_body(lines: list[str], title: str) -> list[str]:
     return body
 
 
+def _cells(line: str) -> list[str]:
+    row = line.strip()
+    row = row[1:] if row.startswith("|") else row
+    row = row[:-1] if row.endswith("|") and not row.endswith("\\|") else row
+    return [c.strip() for c in re.split(r"(?<!\\)\|", row)]
+
+
+def _plain(cell: str) -> str:
+    return cell.strip().strip("*_`").strip().lower()
+
+
+def check_glossary(rel: str, lines: list[str], first_line: int) -> list[Violation]:
+    """Check the `## Terms` section: a five-column term table or plain definitions."""
+    out: list[Violation] = []
+    tables: list[list[tuple[int, str]]] = []
+    definitions, inside, fenced = 0, False, False
+    for number, line in enumerate(lines, first_line):
+        if FENCE.match(line):
+            fenced = not fenced
+            continue
+        if fenced:
+            continue
+        if line.startswith("## "):
+            inside = line[3:].strip().lower() == "terms"
+            continue
+        if not inside:
+            continue
+        if TABLE_ROW.match(line):
+            if not tables or tables[-1][-1][0] != number - 1:
+                tables.append([])
+            tables[-1].append((number, line))
+        elif DEFINITION.match(line):
+            definitions += 1
+    if not tables and not definitions:
+        out.append(Violation(rel, first_line, "glossary-empty",
+                             "define terms in a `| Term | Status | Meaning | Source | Instead of |` table "
+                             "or as `### Term` / `**Term**` entries"))
+    seen: dict[str, int] = {}
+    for table in tables:
+        number, header_line = table[0]
+        header = tuple(_plain(c) for c in _cells(header_line))
+        if header == LEGACY_GLOSSARY_HEADER:
+            out.append(Violation(rel, number, "glossary-legacy-table",
+                                 "add a Status column: | Term | Status | Meaning | Source | Instead of |",
+                                 "warning"))
+            continue
+        if header != GLOSSARY_HEADER:
+            out.append(Violation(rel, number, "glossary-table",
+                                 "a term table's header is | Term | Status | Meaning | Source | Instead of |"))
+            continue
+        rows = table[1:]
+        if rows and TABLE_RULE.match(rows[0][1]):
+            rows = rows[1:]
+        for number, line in rows:
+            cells = _cells(line)
+            if len(cells) != len(GLOSSARY_HEADER):
+                out.append(Violation(rel, number, "glossary-row",
+                                     f"a term row has {len(GLOSSARY_HEADER)} cells, not {len(cells)}"))
+                continue
+            term, status = _plain(cells[0]), _plain(cells[1])
+            if not term or not _plain(cells[2]):
+                out.append(Violation(rel, number, "glossary-row", "a term row needs a term and a meaning"))
+            if status not in TERM_STATUSES:
+                out.append(Violation(rel, number, "glossary-status",
+                                     f"term status {cells[1]!r} is not one of: {', '.join(TERM_STATUSES)}"))
+            if term and term in seen:
+                out.append(Violation(rel, number, "glossary-duplicate-term",
+                                     f"term {cells[0]!r} is already defined on line {seen[term]}"))
+            seen.setdefault(term, number)
+    return out
+
+
 def _date(value) -> dt.date | None:
     if not isinstance(value, str) or not DATE.match(value):
         return None
@@ -189,7 +287,8 @@ def _date(value) -> dt.date | None:
         return None
 
 
-def check_document(rel: str, text: str, kind: Kind, number: str | None) -> tuple[list[Violation], dict]:
+def check_document(rel: str, text: str, kind: Kind, number: str | None,
+                   legacy: bool = False) -> tuple[list[Violation], dict]:
     out: list[Violation] = []
     try:
         fm, body_line = parse_front_matter(text)
@@ -218,8 +317,15 @@ def check_document(rel: str, text: str, kind: Kind, number: str | None) -> tuple
         out.append(Violation(rel, 1, "missing-successor", "a superseded document names its successor in `superseded-by`"))
     if number and len(number) == 4 and fm.get("id"):
         m = NUMBERED_ID.match(str(fm["id"]))
-        if not m or m.group(1) != number:
-            out.append(Violation(rel, 1, "id-mismatch", f"id {fm['id']!r} should be <PREFIX>-{number} to match the file name"))
+        prefix = kind.id_prefix or "<PREFIX>"
+        if not m or m.group(1) != number or (kind.id_prefix and fm["id"] != f"{prefix}-{number}"):
+            out.append(Violation(rel, 1, "id-mismatch", f"id {fm['id']!r} should be {prefix}-{number} to match the file name"))
+    if kind.fixed_id and fm.get("id") and fm["id"] != kind.fixed_id:
+        out.append(Violation(rel, 1, "id-mismatch", f"id {fm['id']!r} should be {kind.fixed_id}"))
+    if legacy:
+        out.append(Violation(rel, 1, "unnumbered-name",
+                             f"name new {kind.name}s NNNN-slug.md with id {kind.id_prefix}-NNNN; "
+                             "rename this one when convenient", "warning"))
 
     body = text.splitlines()[body_line - 1:]
     present = {h.lower() for h in headings(body)}
@@ -231,6 +337,8 @@ def check_document(rel: str, text: str, kind: Kind, number: str | None) -> tuple
         if not items:
             out.append(Violation(rel, body_line, "empty-acceptance-criteria",
                                  "list each acceptance criterion, naming the test that proves it"))
+    if kind.name == "glossary":
+        out.extend(check_glossary(rel, body, body_line))
     return out, fm
 
 
@@ -293,7 +401,7 @@ def check(root: Path, docs_dir: str = "docs", write: bool = False) -> tuple[int,
         shown = path.relative_to(root).as_posix()
         text = path.read_text(encoding="utf-8", errors="replace")
         out.extend(check_links(root, path, shown, text))
-        kind, number = classify(rel)
+        kind, number, legacy = classify(rel)
         if kind and kind.name == "postmortem" and _date(number) is None:
             kind = None
         if kind is None:
@@ -303,10 +411,10 @@ def check(root: Path, docs_dir: str = "docs", write: bool = False) -> tuple[int,
                                      f"{folder}/ is flat and its files follow the {KIND_FOLDERS[folder]} naming rule"))
             continue
         checked += 1
-        found, fm = check_document(shown, text, kind, number)
+        found, fm = check_document(shown, text, kind, number, legacy)
         out.extend(found)
         m = NUMBERED_ID.match(str(fm.get("id", "")))
-        if number and len(number) == 4 and m:
+        if number and len(number) == 4 and m and not kind.id_prefix:
             prefixes.setdefault(kind.name, []).append((fm["id"][: -len(m.group(1)) - 1], shown))
         if kind.name == "adr" and fm:
             records.append((path.name, fm))
@@ -346,14 +454,18 @@ def main(argv: list[str] | None = None) -> int:
     if not (root / args.docs_dir).is_dir():
         print(f"error: {root / args.docs_dir} is not a directory", file=sys.stderr)
         return 2
-    checked, violations = check(root, args.docs_dir, write=args.write_index)
+    checked, findings = check(root, args.docs_dir, write=args.write_index)
+    violations = [v for v in findings if v.severity == "error"]
+    warnings = [v for v in findings if v.severity != "error"]
     if args.json:
         print(json.dumps({"checked": checked, "ok": not violations,
-                          "violations": [asdict(v) for v in violations]}, indent=2))
+                          "violations": [asdict(v) for v in violations],
+                          "warnings": [asdict(v) for v in warnings]}, indent=2))
     else:
-        for v in violations:
-            print(f"{v.path}:{v.line}: {v.rule}: {v.message}")
-        print(f"{checked} documents checked, {len(violations)} violations")
+        for v in findings:
+            label = v.rule if v.severity == "error" else f"{v.rule} (warning)"
+            print(f"{v.path}:{v.line}: {label}: {v.message}")
+        print(f"{checked} documents checked, {len(violations)} violations, {len(warnings)} warnings")
     return 0 if args.report_only or not violations else 1
 
 
