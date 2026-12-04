@@ -92,6 +92,7 @@ LEGACY_GLOSSARY_HEADER = ("term", "meaning", "source", "instead of")
 TERM_STATUSES = ("preferred", "admitted", "deprecated")
 TABLE_ROW = re.compile(r"^\s*\|")
 TABLE_RULE = re.compile(r"^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$")
+HTML_COMMENT = re.compile(r"<!--.*?-->")
 TERM_HEADING = re.compile(r"^###\s+\S")
 BOLD_DEFINITION = re.compile(r"^\s*(?:[-*+]\s+)?\*\*[^*]+\*\*\s*[:\u2013\u2014-]?\s*\S")
 
@@ -222,7 +223,7 @@ def check_glossary(rel: str, lines: list[str], first_line: int) -> list[Violatio
     """Check the `## Terms` section: a five-column term table or plain definitions."""
     out: list[Violation] = []
     tables: list[list[tuple[int, str]]] = []
-    definitions, inside, fenced = 0, False, False
+    definitions, inside, fenced, commented = 0, False, False, False
     heading: tuple[int, str] | None = None  # a `### Term` still waiting for its definition
 
     def close_heading() -> None:
@@ -236,6 +237,13 @@ def check_glossary(rel: str, lines: list[str], first_line: int) -> list[Violatio
             continue
         if fenced:
             continue
+        if commented:
+            if "-->" not in line:
+                continue
+            commented, line = False, line.split("-->", 1)[1]
+        line = HTML_COMMENT.sub("", line)
+        if "<!--" in line:
+            commented, line = True, line.split("<!--", 1)[0]
         if line.startswith("## "):
             if inside:
                 close_heading()
@@ -259,7 +267,8 @@ def check_glossary(rel: str, lines: list[str], first_line: int) -> list[Violatio
             definitions += 1
     if inside:
         close_heading()
-    terms = definitions + sum(max(len(t) - 2, 0) for t in tables)
+    ruled = [len(t) > 1 and bool(TABLE_RULE.match(t[1][1])) for t in tables]
+    terms = definitions + sum(len(t) - 1 - r for t, r in zip(tables, ruled))
     if not terms:
         out.append(Violation(rel, first_line, "glossary-empty",
                              "define terms in a `| Term | Status | Meaning | Source | Instead of |` table "
@@ -277,10 +286,11 @@ def check_glossary(rel: str, lines: list[str], first_line: int) -> list[Violatio
             out.append(Violation(rel, number, "glossary-table",
                                  "a term table's header is | Term | Status | Meaning | Source | Instead of |"))
             continue
-        rows = table[1:]
-        if rows and TABLE_RULE.match(rows[0][1]):
-            rows = rows[1:]
-        for number, line in rows:
+        if len(table) < 2 or not TABLE_RULE.match(table[1][1]):
+            out.append(Violation(rel, number, "glossary-table",
+                                 "a term table needs a |---| separator row under its header"))
+            continue
+        for number, line in table[2:]:
             cells = _cells(line)
             if len(cells) != len(GLOSSARY_HEADER):
                 out.append(Violation(rel, number, "glossary-row",

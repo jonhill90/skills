@@ -342,6 +342,14 @@ class GlossaryTests(DocsFixture):
     def test_term_heading_without_definition_fails(self) -> None:
         self.assertEqual(self.glossary("### Lane\n\n### Gate\n\nThe merge check.\n"), ["glossary-definition"])
 
+    def test_comment_is_not_a_definition(self) -> None:
+        terms = "### Lane\n\n<!-- TODO -->\n\n### Gate\n\n<!--\nlater\n-->\n\n### Plate\n\nA drawing.\n"
+        self.assertEqual(self.glossary(terms), ["glossary-definition", "glossary-definition"])
+
+    def test_table_without_separator_row_fails(self) -> None:
+        table = "| Term | Status | Meaning | Source | Instead of |\n| t | preferred | m | s | |\n"
+        self.assertEqual(self.glossary(table), ["glossary-table"])
+
     def test_bold_term_without_definition_fails(self) -> None:
         self.assertEqual(self.glossary("**Gate**\n"), ["glossary-empty"])
 
