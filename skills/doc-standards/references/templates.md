@@ -276,7 +276,9 @@ with its status:
 Each term appears once. **Instead of** lists the loose words the term
 replaces, so a reviewer can search for them. A glossary may define terms
 as `### Term` headings or `**Term**:` lines instead of a table, but any
-table under `## Terms` must have exactly these five columns. The older
+table under `## Terms` must have exactly these five columns and a `|---|`
+separator row. A `###` heading directly above a table groups it and is
+not itself a term. The older
 four-column table (no Status) still passes with a warning.
 
 ````markdown

@@ -257,7 +257,9 @@ def check_glossary(rel: str, lines: list[str], first_line: int) -> list[Violatio
             heading = (number, line[4:].strip())
             definitions += 1
             continue
-        if line.strip() and heading:
+        if heading and TABLE_ROW.match(line):
+            heading, definitions = None, definitions - 1  # a heading over a table groups it
+        elif heading and line.strip():
             heading = None
         if TABLE_ROW.match(line):
             if not tables or tables[-1][-1][0] != number - 1:
@@ -267,16 +269,21 @@ def check_glossary(rel: str, lines: list[str], first_line: int) -> list[Violatio
             definitions += 1
     if inside:
         close_heading()
-    ruled = [len(t) > 1 and bool(TABLE_RULE.match(t[1][1])) for t in tables]
+    ruled = [len(t) > 1 and bool(TABLE_RULE.match(t[1][1]))
+             and len(_cells(t[1][1])) == len(_cells(t[0][1])) for t in tables]
     terms = definitions + sum(len(t) - 1 - r for t, r in zip(tables, ruled))
     if not terms:
         out.append(Violation(rel, first_line, "glossary-empty",
                              "define terms in a `| Term | Status | Meaning | Source | Instead of |` table "
                              "or as `### Term` / `**Term**` entries"))
     seen: dict[str, int] = {}
-    for table in tables:
+    for table, has_rule in zip(tables, ruled):
         number, header_line = table[0]
         header = tuple(_plain(c) for c in _cells(header_line))
+        if not has_rule:
+            out.append(Violation(rel, number, "glossary-table",
+                                 "a term table needs a |---| separator row with one cell per column"))
+            continue
         if header == LEGACY_GLOSSARY_HEADER:
             out.append(Violation(rel, number, "glossary-legacy-table",
                                  "add a Status column: | Term | Status | Meaning | Source | Instead of |",
@@ -285,10 +292,6 @@ def check_glossary(rel: str, lines: list[str], first_line: int) -> list[Violatio
         if header != GLOSSARY_HEADER:
             out.append(Violation(rel, number, "glossary-table",
                                  "a term table's header is | Term | Status | Meaning | Source | Instead of |"))
-            continue
-        if len(table) < 2 or not TABLE_RULE.match(table[1][1]):
-            out.append(Violation(rel, number, "glossary-table",
-                                 "a term table needs a |---| separator row under its header"))
             continue
         for number, line in table[2:]:
             cells = _cells(line)

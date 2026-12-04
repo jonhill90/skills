@@ -350,6 +350,18 @@ class GlossaryTests(DocsFixture):
         table = "| Term | Status | Meaning | Source | Instead of |\n| t | preferred | m | s | |\n"
         self.assertEqual(self.glossary(table), ["glossary-table"])
 
+    def test_legacy_table_without_separator_row_fails(self) -> None:
+        table = "| Term | Meaning | Source | Instead of |\n| t | m | s | |\n"
+        self.assertEqual(self.glossary(table), ["glossary-table"])
+
+    def test_separator_with_wrong_column_count_fails(self) -> None:
+        table = "| Term | Status | Meaning | Source | Instead of |\n|---|---|\n| t | preferred | m | s | |\n"
+        self.assertEqual(self.glossary(table), ["glossary-table"])
+
+    def test_heading_above_a_table_groups_it_and_is_not_a_term(self) -> None:
+        self.assertEqual(self.glossary("### Infrastructure\n\n" + self.TABLE + "| t | preferred | m | s | |\n"), [])
+        self.assertEqual(self.glossary("### Infrastructure\n\n" + self.TABLE), ["glossary-empty"])
+
     def test_bold_term_without_definition_fails(self) -> None:
         self.assertEqual(self.glossary("**Gate**\n"), ["glossary-empty"])
 
