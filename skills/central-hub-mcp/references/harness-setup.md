@@ -36,7 +36,7 @@ uncommitted project `.mcp.json` (Claude Code expands `${VAR}`):
 {"mcpServers": {"hub-mcp": {"type": "http", "url": "https://mcp.<zone>/mcp", "headers": {"Authorization": "Bearer ${HUB_MCP_TOKEN}"}}}}
 ```
 
-Expect `claude mcp list` to show it connected and `/mcp` to list 7 tools.
+Expect `claude mcp list` to show it connected and `/mcp` to list 29 tools.
 
 ## Codex CLI
 
@@ -49,7 +49,7 @@ bearer_token_env_var = "HUB_MCP_TOKEN"
 ```
 
 Codex's OAuth login (`codex mcp login hub_mcp`) needs dynamic registration,
-which the realm refuses, so keep the header form. Expect `/mcp` to list 7 tools.
+which the realm refuses, so keep the header form. Expect `/mcp` to list 29 tools.
 
 ## Claude Desktop
 
@@ -105,9 +105,10 @@ Whatever the config syntax, the contract is:
   refresh before expiry. Or read a token from `HUB_MCP_TOKEN`.
 - **Boot:** the first tool call of every session is `hub_orient` with no
   arguments, and its answer goes into context before the first real step.
-- **Read-only:** every tool reads; none changes anything.
+- **Read-only by default:** 18 tools read; the 11 control tools are off until
+  `HUB_MCP_LOOP_API_URL` is set and need a `lab-admins` caller.
 
-Expect the harness's tool list to show the 7 tools.
+Expect the harness's tool list to show the 29 tools.
 
 ## Cloud clients (claude.ai, Claude Projects)
 
