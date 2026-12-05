@@ -132,8 +132,11 @@ contaminates a lane's workspace.
 
 ## Standards that make merging safe
 
-The supervisor merges without the human reading diffs. That is only
-defensible with all of these enforced.
+The supervisor merges without the human reading diffs, never without a
+reading: before every merge, the supervisor (or an independent reviewer
+lane) reads the diff's file list and checks the external gate (CI) and the
+review receipt for the PR's current head. That is only defensible with all
+of these enforced.
 
 **Positive-control everything, and show it failing first.** A test that has
 never failed has not been shown to test anything. For a new check, prove both

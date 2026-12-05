@@ -1,16 +1,33 @@
 ---
 name: central-hub-mcp
-description: Orient on Central Hub through its read-only hub-mcp server — call hub_orient first, then only the targeted tool the answer still needs — and connect an AI harness to hub-mcp. Use when a session needs live Central Hub state (c1 cluster apps, the agent notebook, the bi-temporal fact graph, open PRs and CI), when hub-mcp tools appear in the tool list, or when configuring Claude Code, Codex CLI, Claude Desktop, Copilot, Antigravity, Pi, OpenClaw, Hermes, Paperclip, Rex, or another MCP client to reach hub-mcp.
+description: Orient on Central Hub through its hub-mcp server (29 tools, 18 read and 11 admin-gated control) — call hub_orient first, then only the targeted tool the answer still needs — and connect an AI harness to hub-mcp. Use when a session needs live Central Hub state (c1 cluster apps, the agent notebook, the bi-temporal fact graph, open PRs and CI), when hub-mcp tools appear in the tool list, or when configuring Claude Code, Codex CLI, Claude Desktop, Copilot, Antigravity, Pi, OpenClaw, Hermes, Paperclip, Rex, or another MCP client to reach hub-mcp.
 ---
 
 # Central Hub MCP
 
-`hub-mcp` is Central Hub's read-only MCP server
+`hub-mcp` is Central Hub's MCP server
 ([jonhill90/central-hub-app](https://github.com/jonhill90/central-hub-app),
-`services/mcp`). It exposes exactly seven tools — `hub_orient`, `graph_stats`,
-`graph_query`, `notebook_search`, `notebook_read`, `c1_read`, `github_read` —
-and none of them changes anything. Use it to read the hub's state instead of
-guessing from memory or from stale notes.
+`services/mcp`). It exposes 29 tools: 18 read-only and 11 admin-gated
+control tools. Use it to read the hub's state instead of guessing from
+memory or from stale notes.
+
+The control tools never write to a database from hub-mcp. Each is one HTTP
+call to `loop-engine serve`. They are **off by default**: with
+`HUB_MCP_LOOP_API_URL` unset they answer `available: false` and call
+nothing. When on, they need a `lab-admins` caller (`HUB_MCP_ADMIN_GROUPS`);
+otherwise they answer `forbidden_admin_required`. Never call one unless the
+user asked for that change.
+
+| Group | Read-only | Admin-gated control |
+|---|---|---|
+| Orientation and fact graph (3) | `hub_orient`, `graph_stats`, `graph_query` | — |
+| Notebook, cluster, GitHub (4) | `notebook_search`, `notebook_read`, `c1_read`, `github_read` | — |
+| Knowledge graph and RAG (7) | `ontology_read`, `facts_neighbors`, `facts_path`, `facts_blast_radius`, `facts_contradictions`, `rag_search` | `facts_assert` |
+| Loop engine (7) | `loop_runs`, `loop_run_detail`, `loop_graphs` | `loop_start`, `loop_steer`, `loop_approve`, `loop_resume` |
+| Work board (8) | `work_list`, `work_get` | `work_create`, `work_claim`, `work_update`, `work_handoff`, `work_release`, `work_comment` |
+
+`hub_orient` is the one tool that reports which mode the server is in
+(`read-only` or `read+loop-control`).
 
 ## Boot sequence: `hub_orient` first
 
@@ -39,6 +56,10 @@ guessing from memory or from stale notes.
 | Read a note | `notebook_read` | By `rel_path`, a line window (default 1–120). |
 | Live cluster state | `c1_read` | Read-only `get` on allowlisted kinds; never Secrets. |
 | PRs, issues, commits, CI | `github_read` | Allowlisted repositories only. |
+| Ontology, links, impact | `ontology_read`, `facts_neighbors`, `facts_path`, `facts_blast_radius`, `facts_contradictions` | Notebook and runtime facts merged, each labelled with its source. |
+| Retrieval chunks | `rag_search` | `top_k` 1–20, with `source_ref` and `content_sha256`. |
+| Loop runs and graphs | `loop_runs`, `loop_run_detail`, `loop_graphs` | Read-only. |
+| Task board | `work_list`, `work_get` | Read-only. |
 
 Trust grades rank `measured_live > sourced > inferred > not_tested`. Pass
 `min_trust` when a decision rests on the answer, and quote the grade with the
@@ -112,7 +133,7 @@ A harness can list the tools and still answer from memory. After connecting:
    `hub_orient`, then report `head_sha`, `facts`/`active_facts`, the newest
    fact's subject and predicate, the c1 app count with one app's sync and
    health, every `available: false` with its reason, and the tool count.
-3. Pass only when all hold: exactly the seven tools are listed; `hub_orient`
+3. Pass only when all hold: exactly the 29 tools are listed; `hub_orient`
    was visibly called once with no arguments; values match the smoke run or
    another harness's read at the same time; every `available: false` is
    reported; the exchange stayed under about 4,000 tokens.
