@@ -183,18 +183,35 @@ class ClaudeCodePluginTests(unittest.TestCase):
         agent_plugins = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
         self.assertEqual(self.load("plugin.json")["name"], agent_plugins["name"])
 
-    def test_marketplace_lists_this_repo_as_its_only_plugin(self) -> None:
+    def test_marketplace_lists_root_and_domain_plugins(self) -> None:
         marketplace = self.load("marketplace.json")
         entries = marketplace["plugins"]
-        self.assertEqual(len(entries), 1)
-        self.assertEqual(entries[0]["name"], self.load("plugin.json")["name"])
-        self.assertEqual(entries[0]["source"], "./")
+        by_name = {entry["name"]: entry for entry in entries}
+        self.assertEqual(len(by_name), len(entries), "duplicate plugin names in marketplace.json")
+        root_name = self.load("plugin.json")["name"]
+        self.assertIn(root_name, by_name)
+        self.assertEqual(by_name[root_name]["source"], "./")
+        self.assertNotIn("skills", by_name[root_name])
+
+        expected_domains = {"agent-engineering", "azure-cloud", "repo-standards"}
+        self.assertEqual(set(by_name) - {root_name}, expected_domains)
+        for domain in sorted(expected_domains):
+            entry = by_name[domain]
+            self.assertEqual(entry["source"], "./")
+            self.assertTrue(entry.get("skills"), f"{domain} must list at least one skill")
+            for rel in entry["skills"]:
+                self.assertTrue(rel.startswith("./skills/"), f"{domain}: unexpected skill path {rel}")
+                self.assertTrue(
+                    (ROOT / rel / "SKILL.md").is_file(),
+                    f"{domain}: missing SKILL.md for {rel}",
+                )
 
     def test_version_is_not_pinned(self) -> None:
         # Without a version, Claude Code uses the commit SHA, so installs
         # follow main. A pinned version would freeze users until bumped.
         self.assertNotIn("version", self.load("plugin.json"))
-        self.assertNotIn("version", self.load("marketplace.json")["plugins"][0])
+        for entry in self.load("marketplace.json")["plugins"]:
+            self.assertNotIn("version", entry)
 
     def test_skills_use_the_default_location(self) -> None:
         # skills/ at the plugin root is scanned by default; listing skills

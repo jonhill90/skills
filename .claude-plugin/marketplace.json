@@ -1,6 +1,6 @@
 {
   "name": "jonhill90",
-  "description": "Jon Hill's portable Agent Skills, installable as one Claude Code plugin.",
+  "description": "Jon Hill's portable Agent Skills, installable as the full collection or domain-grouped plugins.",
   "owner": {
     "name": "Jon Hill",
     "url": "https://github.com/jonhill90"
@@ -10,6 +10,43 @@
       "name": "jonhill90-skills",
       "source": "./",
       "description": "Every skill in skills/, installed as one plugin that follows main."
+    },
+    {
+      "name": "agent-engineering",
+      "source": "./",
+      "description": "Agent briefing, verification gates, TDD, spec-driven delivery, and loop discipline.",
+      "skills": [
+        "./skills/prompt-context-compiler",
+        "./skills/honest-verification-gate",
+        "./skills/verify-the-instrument",
+        "./skills/close-the-loop",
+        "./skills/tdd",
+        "./skills/failing-test-first",
+        "./skills/spec-driven-development",
+        "./skills/test-in-the-consumer-context",
+        "./skills/wire-it-when-you-write-it",
+        "./skills/safe-deletion",
+        "./skills/primer"
+      ]
+    },
+    {
+      "name": "azure-cloud",
+      "source": "./",
+      "description": "Azure CAF naming validator and homelab management group isolation.",
+      "skills": [
+        "./skills/azure-naming"
+      ]
+    },
+    {
+      "name": "repo-standards",
+      "source": "./",
+      "description": "Progressive-disclosure repository organization, normative standards, doc layout, and skill authoring.",
+      "skills": [
+        "./skills/standards-and-repo-org",
+        "./skills/doc-standards",
+        "./skills/organize-repository",
+        "./skills/create-skill"
+      ]
     }
   ]
 }

@@ -38,14 +38,20 @@ tooling.
 ### As a Claude Code plugin
 
 `.claude-plugin/` makes this repository its own Claude Code marketplace with
-one plugin, `jonhill90-skills`, that contains every skill:
+the full collection (`jonhill90-skills`) plus three domain plugins
+(`agent-engineering`, `azure-cloud`, `repo-standards`):
 
 ```bash
 claude plugin marketplace add jonhill90/skills
+claude plugin install jonhill90-skills@jonhill90
 ```
 
+Or install a single domain plugin:
+
 ```bash
-claude plugin install jonhill90-skills@jonhill90
+/plugin install agent-engineering --marketplace jonhill90/skills
+/plugin install azure-cloud --marketplace jonhill90/skills
+/plugin install repo-standards --marketplace jonhill90/skills
 ```
 
 The plugin has no pinned version, so each install and update takes the
@@ -57,51 +63,30 @@ latest commit on `main`. It loads the whole collection, which adds roughly
 
 <!-- generated-skills:start -->
 
-Generated from 44 skills; do not hand-edit.
+Generated from 23 skills; do not hand-edit.
 Regenerate with `python3 scripts/skills_table.py`; verify with `--check`.
 Upload audit PASS = no local-machine or CLI assumptions detected; FAIL = review before using without a shell.
 
 | Skill | Upload audit |
 |---|---|
-| [`adopt-or-build`](skills/adopt-or-build/) | FAIL |
-| [`ask-a-council`](skills/ask-a-council/) | PASS |
+| [`azure-naming`](skills/azure-naming/) | PASS |
 | [`central-hub-mcp`](skills/central-hub-mcp/) | FAIL |
 | [`close-the-loop`](skills/close-the-loop/) | PASS |
 | [`create-skill`](skills/create-skill/) | FAIL |
-| [`decide-by-variant`](skills/decide-by-variant/) | PASS |
-| [`derive-independently-then-compare`](skills/derive-independently-then-compare/) | PASS |
-| [`determine-intent`](skills/determine-intent/) | PASS |
-| [`determine-signals`](skills/determine-signals/) | PASS |
-| [`devils-advocate`](skills/devils-advocate/) | PASS |
-| [`dispatch-brief`](skills/dispatch-brief/) | PASS |
-| [`dispatching-subagents`](skills/dispatching-subagents/) | PASS |
-| [`distill`](skills/distill/) | PASS |
 | [`doc-standards`](skills/doc-standards/) | PASS |
-| [`durable-fact-before-label`](skills/durable-fact-before-label/) | PASS |
 | [`failing-test-first`](skills/failing-test-first/) | PASS |
 | [`github-cli`](skills/github-cli/) | FAIL |
-| [`keep-me-honest`](skills/keep-me-honest/) | PASS |
+| [`honest-verification-gate`](skills/honest-verification-gate/) | PASS |
 | [`linear`](skills/linear/) | FAIL |
-| [`loop-contract`](skills/loop-contract/) | PASS |
-| [`loop-memory`](skills/loop-memory/) | FAIL |
-| [`mechanize`](skills/mechanize/) | PASS |
 | [`memory-conventions`](skills/memory-conventions/) | FAIL |
-| [`mine-transcripts`](skills/mine-transcripts/) | FAIL |
 | [`notify`](skills/notify/) | FAIL |
 | [`obsidian`](skills/obsidian/) | FAIL |
 | [`organize-repository`](skills/organize-repository/) | PASS |
-| [`plan-parallel-execution`](skills/plan-parallel-execution/) | PASS |
-| [`prd`](skills/prd/) | PASS |
 | [`primer`](skills/primer/) | FAIL |
-| [`progressive-disclosure`](skills/progressive-disclosure/) | PASS |
-| [`prompt-corpus`](skills/prompt-corpus/) | FAIL |
-| [`refuse-invented-identity`](skills/refuse-invented-identity/) | PASS |
-| [`research-the-limit`](skills/research-the-limit/) | PASS |
+| [`prompt-context-compiler`](skills/prompt-context-compiler/) | PASS |
 | [`safe-deletion`](skills/safe-deletion/) | PASS |
-| [`sanity-check`](skills/sanity-check/) | PASS |
-| [`spec`](skills/spec/) | PASS |
 | [`spec-driven-development`](skills/spec-driven-development/) | PASS |
-| [`supervised-lane-loop`](skills/supervised-lane-loop/) | FAIL |
+| [`standards-and-repo-org`](skills/standards-and-repo-org/) | PASS |
 | [`tdd`](skills/tdd/) | PASS |
 | [`test-in-the-consumer-context`](skills/test-in-the-consumer-context/) | PASS |
 | [`tmux`](skills/tmux/) | FAIL |
