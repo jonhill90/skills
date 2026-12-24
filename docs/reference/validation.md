@@ -23,7 +23,7 @@ marketplace lists the root plugin plus the domain plugins without duplicate
 names, and that no plugin pins a `version`; the `claude-plugin-conformance` CI
 job runs `claude plugin validate .` against both manifests.
 
-CI runs these jobs on every pull request: `validate` (repository validator,
+CI runs these jobs on every pull request: `repository` (repository validator,
 `scripts/docs_lint.py`, `scripts/skills_table.py --check`, and the unit
 tests), `plugin-conformance`, `spec-conformance`, `claude-plugin-conformance`,
 and the advisory `orphan-check`, whose failure never gates a merge.
