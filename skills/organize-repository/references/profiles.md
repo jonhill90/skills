@@ -170,17 +170,19 @@ sourced version of a finding becomes the repository's documentation.
 
 ## Docs taxonomies
 
-Pick one per repository, declare it in `docs/README.md`, and do not mix
-them:
+Pick one per repository, declare it in `docs/README.md` or root
+`AGENTS.md`, and do not mix them:
 
 | Taxonomy | Directories | Fits |
 |---|---|---|
-| Subject | `architecture/`, `decisions/`, `development/`, `reference/`, `runbooks/` | Products and services: readers arrive with a task |
-| Lifecycle | `canonical/`, `historical/`, `evidence/` | Research-heavy and tooling repositories: readers need to know whether something is still true |
+| Document kind (`central-hub STD-0009` default) | `PRD.md`, `architecture.md`, `glossary.md`, `decisions/`, `specs/`, `standards/`, `runbooks/`, `reference/`, `postmortems/`, `diagrams/` | Platform hubs, apps, tooling, and libraries: every path signals whether a file is living or frozen |
+| Subject (recorded ADR exception) | `architecture/`, `decisions/`, `development/`, `reference/`, `runbooks/` | Products and services where readers arrive by topic (record an ADR when deviating from `STD-0009`) |
+| Lifecycle (recorded ADR exception) | `canonical/`, `historical/` | Research-heavy repositories that need an explicit lifecycle split (record an ADR when deviating from `STD-0009`) |
 
-Under the subject taxonomy, "is this still true?" is answered by the
-decision record's status, not by the directory. Under either taxonomy,
-the research itself lives in a knowledge store outside the repository, and
-`evidence/` holds only the short summary behind each decision, with its own
-sources. Under the lifecycle
-taxonomy, decisions are `historical/` records with a stated disposition.
+Under document-kind and subject taxonomies, "is this still true?" is
+answered by the record's status, not by the directory. Under any taxonomy,
+working research lives in a separate knowledge store outside the code
+repository, and decision provenance lives inline in each ADR's
+`More Information` section (never a `docs/evidence/` folder and never a
+link into a private store). Under a recorded lifecycle exception,
+decisions are `historical/` records with a stated disposition.

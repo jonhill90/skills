@@ -67,8 +67,9 @@ directories:
 
 1. `README.md`, with a short "where new things go" table.
 2. `AGENTS.md` (plus the `CLAUDE.md` alias only if that harness is used).
-3. `docs/decisions/0001-adopt-repo-standard.md`, naming this standard's
-   version.
+3. `docs/decisions/0001-adopt-repo-standard.md`, referencing the
+   version-agnostic standard (`central-hub STD-0009`) rather than a pinned
+   draft version number.
 4. A CI workflow that runs the shared checks (a leak scan for public
    repositories, and `scripts/check_layout.py`) from a separate
    repository, pinned by commit, so a pull request cannot edit its own
@@ -96,23 +97,30 @@ Common to every repository:
   `--import-mode=importlib` set for pytest. Go, Rust, and JS/TS frameworks
   with a native convention for tests keep that convention.
 - **Maintainer docs never move for a renderer.** Docs about building,
-  running, and deciding live directly under `docs/`, indexed by
-  `docs/README.md`. A published site gets its own root beside them (see
+  running, and deciding live directly under `docs/` using the taxonomy the
+  repository declares (defaulting to document kind per `central-hub
+  STD-0009`). Omit `docs/README.md` when root `README.md` and `AGENTS.md`
+  already route in one hop directly to each kind. A published site gets
+  its own root beside them (see
   [references/documentation-sites.md](references/documentation-sites.md)),
   so adding, swapping, or removing a renderer touches only that root.
 - **Knowledge is not documentation.** Research, notes, and captured
   material go in a knowledge store, never loose in `docs/` and never in a
   `docs/knowledge/` folder of a code repository. The polished version of a
   measured finding about the repository's system is documentation and goes
-  in `docs/` (for example `docs/explanations/`) by pull request, carrying
-  its own sources. The evidence behind a decision may sit in
-  `docs/evidence/` as a short summary; it does not link into the store.
-- **Decisions are superseded, not deleted.** Mark the old record with what
-  replaced it. A repository that records it corrects records in place
-  while it is new follows that record instead. Other retired documents are
-  deleted; git history is the archive. Leave a pointer only when something
-  outside the repository still reads the old path. History logs keep the
-  paths they recorded; only current text is rewritten after a move.
+  in `docs/reference/` by pull request, carrying its own sources. The
+  evidence behind a decision is cited inline in that ADR's `More
+  Information` section (never a separate `docs/evidence/` folder and never
+  a link into a private knowledge store).
+- **Frozen records and standards are superseded or retired, not deleted.**
+  Mark an old ADR, spec, postmortem, or standard with what replaced it
+  (see `doc-standards` and `central-hub STD-0008`). A repository that
+  records it corrects records in place while it is new follows that record
+  instead. Other retired documents (non-record drafts, dead scripts,
+  obsolete archives) are deleted; git history is the archive. Leave a
+  pointer only when something outside the repository still reads the old
+  path. History logs keep the paths they recorded; only current text is
+  rewritten after a move.
 - **Name folders by capability, never by vendor product.** A folder says
   what the thing is for (`private-network/`, `dns/`, `backup/`), so
   replacing the vendor product behind it moves no folders. A vendor
@@ -152,7 +160,8 @@ Varies by profile or tool — decide from
 from another repository's tree:
 
 - whether code lives in `src/`, `services/`, or tool-defined directories;
-- the docs taxonomy the repository declares in `docs/README.md`;
+- the docs taxonomy the repository declares in `docs/README.md` or root
+  `AGENTS.md`;
 - manifest names and locations;
 - test location in ecosystems with a native convention.
 
