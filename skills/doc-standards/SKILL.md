@@ -57,7 +57,9 @@ What each kind is for:
   Its `## Terms` table has the ISO 10241-1 columns
   `| Term | Status | Meaning | Source | Instead of |`, and each term's
   status is `preferred`, `admitted`, or `deprecated`.
-- **Standard**: a rule in force now, why, and how it is checked.
+- **Standard**: a living, version-agnostic rule in force now, why, and
+  how it is checked (authoring rules in `central-hub STD-0008`; repository
+  organization rules in `central-hub STD-0009`).
 - **Postmortem**: blameless. Timeline, impact, root cause as conditions
   rather than people, action items with owners.
 

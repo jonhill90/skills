@@ -27,19 +27,20 @@ Ask first: is the file about this repository's own system, saying why it
 is so, what it is, or how to run or change it?
 
 - **Yes:** it is documentation. It goes in the repository's `docs/` kind
-  folders (`decisions/`, `runbooks/`, `specs/`, `explanations/` and the
-  like) and follows the docs rules in `SKILL.md`, not this file. That
-  includes the polished version of what was learned about the system,
+  folders (`decisions/`, `runbooks/`, `specs/`, `standards/`, `reference/`
+  and the like) and follows the docs rules in `SKILL.md`, not this file.
+  That includes the polished version of what was learned about the system,
   once it is measured or sourced.
 - **No, or still working material:** it is knowledge, something learned
   or gathered. It goes in the knowledge store, and the wizard below
   places it. A code repository keeps no knowledge store of its own, and
   its pages never link into one that is private.
 
-A docs folder that holds the evidence behind decisions is named
-`evidence/`, one summary per decision, linking to the full research in
-the knowledge store. Keep the word "research" for the knowledge store, so
-a folder name never answers yes to both sides of the question above.
+Decision provenance is cited inline in each decision record's
+`More Information` section (never in a separate `docs/evidence/` folder
+and never linking into a private knowledge store). Keep the word
+"research" for the knowledge store, so a folder name never answers yes to
+both sides of the question above.
 
 ## The tree
 
