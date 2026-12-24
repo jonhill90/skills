@@ -18,6 +18,7 @@
       "skills": [
         "./skills/prompt-context-compiler",
         "./skills/honest-verification-gate",
+        "./skills/give-me-confidence",
         "./skills/verify-the-instrument",
         "./skills/close-the-loop",
         "./skills/tdd",
