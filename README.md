@@ -63,7 +63,7 @@ latest commit on `main`. It loads the whole collection, which adds roughly
 
 <!-- generated-skills:start -->
 
-Generated from 23 skills; do not hand-edit.
+Generated from 24 skills; do not hand-edit.
 Regenerate with `python3 scripts/skills_table.py`; verify with `--check`.
 Upload audit PASS = no local-machine or CLI assumptions detected; FAIL = review before using without a shell.
 
@@ -76,6 +76,7 @@ Upload audit PASS = no local-machine or CLI assumptions detected; FAIL = review 
 | [`doc-standards`](skills/doc-standards/) | PASS |
 | [`failing-test-first`](skills/failing-test-first/) | PASS |
 | [`github-cli`](skills/github-cli/) | FAIL |
+| [`give-me-confidence`](skills/give-me-confidence/) | FAIL |
 | [`honest-verification-gate`](skills/honest-verification-gate/) | PASS |
 | [`linear`](skills/linear/) | FAIL |
 | [`memory-conventions`](skills/memory-conventions/) | FAIL |
