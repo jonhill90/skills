@@ -1,6 +1,6 @@
 # 0003 Claude Code plugin
 
-- Status: Accepted
+- Status: Superseded by [0004](0004-multi-plugin-marketplace-and-cross-harness-skills.md)
 - Date: 2026-09-30
 
 ## Context

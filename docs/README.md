@@ -8,7 +8,7 @@ detail behind them. The skill inventory is the generated table in the root
 ## Reference
 
 - [Distribution](reference/distribution.md): what merging a skill does and
-  does not do, the plugin manifest, and the orphan-skill check.
+  does not do, the plugin manifests and marketplace, and the orphan-skill check.
 - [Merge gate](reference/merge-gate.md): the cross-lane verdict comment and
   `scripts/merge_pr.py`.
 - [Validation](reference/validation.md): spec conformance, and where this
@@ -21,4 +21,8 @@ detail behind them. The skill inventory is the generated table in the root
 - [0002 Remove the eval system and `state/`](decisions/0002-remove-eval-system.md):
   what went, what stayed, and the replacement plan (#309).
 - [0003 Claude Code plugin](decisions/0003-claude-code-plugin.md): why the
-  collection ships as one Claude Code plugin with a flat `skills/`.
+  collection ships as one Claude Code plugin with a flat `skills/`
+  (superseded by 0004).
+- [0004 Multi-plugin marketplace and cross-harness skills](decisions/0004-multi-plugin-marketplace-and-cross-harness-skills.md):
+  four marketplace plugins over a flat `skills/`, the upstream-first rule,
+  and how the collection reaches each harness.
