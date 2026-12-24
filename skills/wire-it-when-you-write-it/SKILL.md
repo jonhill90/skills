@@ -1,6 +1,6 @@
 ---
 name: wire-it-when-you-write-it
-description: Ship a mechanism and its caller in the same change, and add the check that fails when a caller disappears — never leave a tested module, script, or gate that nothing invokes. Use when creating any new script, module, hook, workflow, or check, and when reviewing a change that adds one. Not for deciding whether a tool should exist at all (mechanize), whether a tool's verdicts can be trusted (verify-the-instrument), or whether to adopt an existing tool instead of writing one (adopt-or-build) — this is only about the gap between writing a mechanism and something actually calling it.
+description: Ship a mechanism and its caller in the same change, and add the check that fails when a caller disappears — never leave a tested module, script, or gate that nothing invokes. Use when creating any new script, module, hook, workflow, or check, and when reviewing a change that adds one. Not for deciding whether a tool's verdicts can be trusted (verify-the-instrument) — this is only about the gap between writing a mechanism and something actually calling it.
 ---
 
 # Wire It When You Write It
@@ -72,12 +72,10 @@ question in full.
 
 ## What this is not
 
-- **`mechanize`** decides whether a tool should exist at all. This runs
-  after that decision, and only about invocation.
+- **Deciding whether a tool should exist** runs before this skill; this
+  applies only to invocation once you decide to build or adopt it.
 - **`verify-the-instrument`** asks whether a check's verdict can be trusted
   once it runs. This asks whether it runs.
-- **`adopt-or-build`** chooses between someone else's mechanism and your
-  own. Either way, this applies to the result.
 - **`close-the-loop`** confirms you have what you need before starting. This
   is a condition on what you may finish.
 
@@ -97,8 +95,8 @@ that exact shape wrong five times already."
 | 15 of 28 authored skills | never installed; **dark for weeks**, including the ones for expensive decisions |
 
 The last row is the sharpest. Four of the uninstalled skills covered decisions
-that were made by hand the same night — adopt-or-build, mechanize,
-decide-by-variant, derive-independently-then-compare. The capability existed,
+that were made by hand the same night (now archived under the pre-prune tag).
+The capability existed,
 had been carefully written, and could not be reached. Nothing anywhere said so,
 because the check that would have said so was the one carrying
 `continue-on-error: true`.

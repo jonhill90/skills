@@ -1,6 +1,6 @@
 ---
 name: test-in-the-consumer-context
-description: Run a check where the thing that depends on it runs — same user, shell, environment, working directory, and privileges — before believing its verdict, and place a check only where it can actually observe its subject. Use before reporting that a command, credential, path, or tool works or fails for something other than your own session, and before siting a check in CI, a hook, or a scheduled job. Not for proving a check can fail at all (verify-the-instrument) and not for checking a claimed capability limit against primary sources (research-the-limit) — this is specifically about the check running somewhere its consumer is not.
+description: Run a check where the thing that depends on it runs — same user, shell, environment, working directory, and privileges — before believing its verdict, and place a check only where it can actually observe its subject. Use before reporting that a command, credential, path, or tool works or fails for something other than your own session, and before siting a check in CI, a hook, or a scheduled job. Not for proving a check can fail at all (verify-the-instrument) — this is specifically about the check running somewhere its consumer is not.
 ---
 
 # Test in the Consumer's Context
@@ -74,9 +74,6 @@ reproduce:
 - **`verify-the-instrument`** asks whether a check can fail at all, and
   whether an empty result means "nothing found" or "nothing ran." This
   assumes the check works and asks whether you ran it where it counts.
-- **`research-the-limit`** checks a claimed capability against a primary
-  source. This checks a claimed *observation* against the consumer's
-  environment.
 - **`wire-it-when-you-write-it`** owns whether a mechanism is invoked at
   all. This owns whether it is invoked somewhere meaningful.
 

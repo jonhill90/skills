@@ -20,6 +20,17 @@ class ResourceNameTests(unittest.TestCase):
         self.assertEqual(MOD.validate_resource_name("acme-rg-orders-api-prod-eus2-01"), [])
         self.assertEqual(MOD.validate_resource_name("lab-vnet-core-hub-dev-eus-01", "vnet"), [])
         self.assertEqual(MOD.validate_resource_name("ac-kv-a-c-stg-wus2-02", "kv"), [])
+        self.assertEqual(MOD.validate_resource_name("acme-dnspr-core-hub-prod-eus2-01", "dnspr"), [])
+        self.assertEqual(MOD.validate_resource_name("acme-rsv-bkp-core-prod-eus2-01", "rsv"), [])
+        self.assertEqual(MOD.validate_resource_name("acme-pep-sql-api-prod-eus2-01", "pep"), [])
+
+    def test_rejects_noncanonical_pe_and_short_kv_st(self) -> None:
+        pe_err = MOD.validate_resource_name("acme-pe-sql-api-prod-eus2-01")
+        self.assertTrue(any("CAF abbreviation" in e for e in pe_err))
+        kv_short = MOD.validate_resource_name("ab", "kv")
+        self.assertTrue(any("below min 3" in e for e in kv_short))
+        st_short = MOD.validate_resource_name("ab", "st")
+        self.assertTrue(any("below min 3" in e for e in st_short))
 
     def test_rejects_kv_over_24_chars(self) -> None:
         errors = MOD.validate_resource_name("acme-kv-app-cfg-stg-wus2-02", "kv")
@@ -52,6 +63,8 @@ class ResourceNameTests(unittest.TestCase):
         self.assertTrue(any("no hyphens" in e for e in bad_hyphen))
         too_long = MOD.validate_resource_name("acmestordersveryverylongprodeus201", "st")
         self.assertTrue(any("exceeds max 24" in e for e in too_long))
+        no_suffix = MOD.validate_resource_name("acmestzzzdeveus", "st")
+        self.assertTrue(any("<env><region><nn>" in e for e in no_suffix))
 
 
 class SubscriptionNameTests(unittest.TestCase):

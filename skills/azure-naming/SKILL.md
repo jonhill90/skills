@@ -41,9 +41,12 @@ Lowercase letters and digits only inside elements; hyphens separate elements (fo
 | Virtual network | `vnet` | 64 | allowed |
 | Subnet | `snet` | 80 | allowed |
 | Network security group | `nsg` | 80 | allowed |
-| Key Vault | `kv` | 24 | allowed |
-| Storage account | `st` | 24 | forbidden |
+| Key Vault | `kv` | 3–24 | allowed |
+| Storage account | `st` | 3–24 | forbidden |
 | Container registry | `cr` | 50 | forbidden |
+| DNS Private Resolver | `dnspr` | 80 | allowed |
+| Private endpoint | `pep` | 80 | allowed |
+| Recovery Services Vault | `rsv` | 50 | allowed |
 | Log Analytics workspace | `log` | 63 | allowed |
 | Managed identity | `id` | 128 | allowed |
 | App Service | `app` | 60 | allowed |

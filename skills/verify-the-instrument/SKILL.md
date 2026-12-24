@@ -28,9 +28,9 @@ before the verdict changes what you do next.
 
 Do not reach for it when you are writing the check for the first time, or
 when you are debugging a failure you can already see — that is normal
-development, not an instrument in question. And do not reach for it as a
-substitute for `sanity-check`: that skill is for reasoning with no test to
-run; this one is for a verdict a command already produced.
+development, not an instrument in question. This skill is specifically for
+a verdict a command already produced, not open-ended reasoning with no test
+to run.
 
 ## Five checks, in order
 
@@ -201,7 +201,8 @@ you said.
 ## What this skill is not
 
 It does not decide *whether* to write a test, run a review, or dispatch a
-second opinion — `failing-test-first` and `sanity-check` own those. It owns
+second opinion — `failing-test-first` and `honest-verification-gate` own
+those. It owns
 one narrower thing: before a verdict from any of those is trusted, confirm
 the thing that produced it was capable of saying no.
 

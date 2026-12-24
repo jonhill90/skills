@@ -30,7 +30,9 @@ CAF_RESOURCE_RULES: dict[str, tuple[int, bool]] = {
     "pip": (80, True),
     "func": (60, True),
     "sql": (63, True),
-    "pe": (80, True),
+    "dnspr": (80, True),
+    "rsv": (50, True),
+    "pep": (80, True),
 }
 
 VALID_ENVS = frozenset({"prod", "stg", "dev", "qa", "sbx", "mgmt", "test"})
@@ -43,7 +45,12 @@ HOMELAB_MG = "homelab-standalone"
 
 TOKEN_RE = re.compile(r"^[a-z0-9]+$")
 NN_RE = re.compile(r"^[0-9]{2}$")
-COMPACT_ALNUM_RE = re.compile(r"^[a-z0-9]+$")
+COMPACT_SUFFIX_RE = re.compile(
+    rf"(?:{'|'.join(sorted(VALID_ENVS, key=len, reverse=True))})"
+    rf"(?:{'|'.join(sorted(VALID_REGIONS, key=len, reverse=True))})"
+    r"[0-9]{2}$"
+)
+MIN_LEN_RULES: dict[str, int] = {"kv": 3, "st": 3}
 MG_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,88}[a-z0-9])?$")
 
 
@@ -57,13 +64,19 @@ def validate_resource_name(name: str, resource_type: str | None = None) -> list[
 
     if resource_type in CAF_RESOURCE_RULES:
         max_len, allow_hyphens = CAF_RESOURCE_RULES[resource_type]
+        min_len = MIN_LEN_RULES.get(resource_type, 1)
+        if len(name) < min_len:
+            errors.append(f"length {len(name)} is below min {min_len} for type '{resource_type}'")
         if len(name) > max_len:
             errors.append(f"length {len(name)} exceeds max {max_len} for type '{resource_type}'")
         if not allow_hyphens:
-            if "-" in name or not COMPACT_ALNUM_RE.fullmatch(name):
+            if "-" in name or not TOKEN_RE.fullmatch(name):
                 errors.append(f"type '{resource_type}' must be lowercase alphanumeric with no hyphens")
-            if not any(f"{env}{region}" in name for env in VALID_ENVS for region in VALID_REGIONS):
-                errors.append(f"compact '{resource_type}' name should include valid <env><region> tokens")
+            if not COMPACT_SUFFIX_RE.search(name):
+                errors.append(
+                    f"compact '{resource_type}' name must end with <env><region><nn> "
+                    "(recognized env, short region code, and 2-digit instance)"
+                )
             return errors
 
     parts = name.split("-")
@@ -84,6 +97,9 @@ def validate_resource_name(name: str, resource_type: str | None = None) -> list[
         max_len, allow_hyphens = CAF_RESOURCE_RULES[rtype]
         if not allow_hyphens:
             errors.append(f"type '{rtype}' forbids hyphens; use compact lowercase alphanumeric form")
+        min_len = MIN_LEN_RULES.get(rtype, 1)
+        if len(name) < min_len:
+            errors.append(f"length {len(name)} is below min {min_len} for type '{rtype}'")
         if len(name) > max_len:
             errors.append(f"length {len(name)} exceeds max {max_len} for type '{rtype}'")
     if resource_type is not None and rtype != resource_type:
