@@ -18,7 +18,7 @@ Pair with `honest-verification-gate` for provenance tags and typed receipts, wit
 
 Do not invoke for routine coding tasks where a ratified spec and test suite already exist — use `delivery-lifecycle` or `tdd` directly.
 
-## 1. Two-Lane Response to "Are You Sure?" (Anti-Sycophancy Rule)
+## 1. Evidence-Driven Gap Closure: Two-Lane Response to "Are You Sure?" (Anti-Sycophancy Rule)
 
 Never flip a conclusion because of tone, pressure, or doubt alone. Separate **Lane 1 (Verify)** from **Lane 2 (Upgrade)**:
 
@@ -36,7 +36,7 @@ Never flip a conclusion because of tone, pressure, or doubt alone. Separate **La
 - Fetch primary documentation, source code, and specs directly into a dedicated research directory and seal every fetched artifact in a `SHA-256` manifest (`full_manifest.sha256`).
 - Treat memory recall without a primary source as `[UNVERIFIED]`; never fabricate URLs, counts, star numbers, or capability claims.
 
-### Stage 2 — Cross-Model Triangulation (Hypothesis Generation)
+### Stage 2 — Cross-Model Triangulation & Ensemble Consensus (Hypothesis Generation)
 - Fan out independent analyses across **different model families** and **orthogonal framings**:
   - Neutral / first-principles synthesis
   - Symmetrical steelmanning of competing designs (e.g., Spec-First vs Graph-First, Managed vs Portable)
@@ -62,7 +62,7 @@ Never flip a conclusion because of tone, pressure, or doubt alone. Separate **La
 ### Stage 5 — Distill, Round-Trip Prove, and Bootstrap
 - Distill the converged result into a compact, version-agnostic standard or decision record (strip internal experiment IDs, repo-specific assumptions, and shorthand jargon).
 - **Round-trip proof:** Hand **only** the distilled artifact to a blank zero-context agent on a bounded slice, audit the output with a fresh IV&V verifier, and patch every self-containment defect surfaced live.
-- Apply **Compiler Bootstrapping** to graduate proven prose into durable execution:
+- Apply **Compiler Bootstrapping** and the **Rule of Three** (three real runs before authoring a new meta-standard) to graduate proven prose into durable execution:
   1. **Stage 0:** Plain-text standard in version control (`docs/standards/`).
   2. **Stage 1:** Portable `SKILL.md` for zero-infrastructure fallback on any blank harness.
   3. **Stage 2:** Deterministic executable workflow graph (code owns stage transitions, hashes, retries, and fresh-context IV&V invocations) once repeated runs prove bespoke harness overhead.
