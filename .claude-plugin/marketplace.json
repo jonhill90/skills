@@ -17,6 +17,8 @@
       "description": "Agent briefing, verification gates, TDD, spec-driven delivery, and loop discipline.",
       "skills": [
         "./skills/prompt-context-compiler",
+        "./skills/delivery-lifecycle",
+        "./skills/adversarial-convergence",
         "./skills/honest-verification-gate",
         "./skills/give-me-confidence",
         "./skills/verify-the-instrument",

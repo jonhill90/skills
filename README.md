@@ -63,16 +63,18 @@ latest commit on `main`. It loads the whole collection, which adds roughly
 
 <!-- generated-skills:start -->
 
-Generated from 24 skills; do not hand-edit.
+Generated from 26 skills; do not hand-edit.
 Regenerate with `python3 scripts/skills_table.py`; verify with `--check`.
 Upload audit PASS = no local-machine or CLI assumptions detected; FAIL = review before using without a shell.
 
 | Skill | Upload audit |
 |---|---|
+| [`adversarial-convergence`](skills/adversarial-convergence/) | PASS |
 | [`azure-naming`](skills/azure-naming/) | PASS |
 | [`central-hub-mcp`](skills/central-hub-mcp/) | FAIL |
 | [`close-the-loop`](skills/close-the-loop/) | PASS |
 | [`create-skill`](skills/create-skill/) | FAIL |
+| [`delivery-lifecycle`](skills/delivery-lifecycle/) | PASS |
 | [`doc-standards`](skills/doc-standards/) | PASS |
 | [`failing-test-first`](skills/failing-test-first/) | PASS |
 | [`github-cli`](skills/github-cli/) | FAIL |
