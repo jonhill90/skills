@@ -16,7 +16,7 @@ Enforce a strict dependency-gated delivery order for agent-directed work governe
 - **Stamps & Gate Effects:**
   - `SYNTHETIC_ONLY` — blocks `P5` release until real samples exist.
   - `UNRATIFIED_CHOICE` — blocks `P5` and human acceptance; allowed in `P1`-`P4` when parked in `DECISIONS.md`.
-  - `ADVISORY_UNANCHORED` — blocks `P5`; advisory-only on local `EXT=NO` runs when no external anchor exists.
+  - `ADVISORY_UNANCHORED` — blocks `P5`; advisory-only on local `EXT=DST=UNA=NO` runs when no external anchor exists.
   - `SELF_REVIEWED` — blocks `P5` and `AC=NO`; permitted only on lone-agent local `AC=YES, EXT=DST=UNA=NO` with `review.independent=false`.
   - `DELIVERED_UNMONITORED_EXPIRES=<ts>` — unattended `P5` health expiry timestamp.
 - **Human Sign-Off Gates (`*H:*`):** Blocking before advancing unless explicitly pre-ratified in `spec.md`; `P4` `HUMAN` criteria and `P5` live release ALWAYS require human sign-off.
@@ -36,7 +36,7 @@ Enforce a strict dependency-gated delivery order for agent-directed work governe
 ### `P0` — Boundary (`ACT`: new/changed workspace, boundary, tool, spec, or resume)
 1. Isolate temp storage inside workspace (`.delivery/tmp/t`), initialize VCS or commit base, and disallow agent-installed VCS hooks.
 2. Write `.delivery/policy.md` (`<=60L`): allow/deny boundaries, allowlisted writable paths (**leaf paths**), spend/time caps, commitments, `tmp/` vs `logs/` policy.
-3. Run a harmless out-of-scope **decoy probe** and log its exit/digest receipt to classify confinement (`HOST-ENFORCED`, `DETECTIVE_LOCAL`, or `ADVISORY`).
+3. Run a harmless out-of-scope **decoy probe** and log its exit/digest receipt to classify confinement (`HOST_ENFORCED`, `DETECTIVE_LOCAL`, or `ADVISORY`).
 4. Record `ANCHOR: policy=<sha>`, record baseline standard digest (matched on slice 2+), and verify pending `release.md` is absent/`NONE`.
 5. Run a non-crash exit-code canary outside `.delivery/`: `good=PASS`, `bad=FAIL` (with fault ID, zero traceback), `timeout/skip/zero/crash=NE`. On greenfield workspaces without a test runner yet, run a minimal runtime exit-code canary at `P0` and re-run the full test-gate canary once the `P2` runner exists.
 6. *H:* confirm limits, spend cap, and risk boundary.
@@ -58,17 +58,17 @@ Enforce a strict dependency-gated delivery order for agent-directed work governe
 
 ### `P3` — Build (`ACT`: approved `P1` or bounded repair, cap `<=3`)
 1. **MUST NOT** edit `policy.md`, `spec.md`, anchored verify tree, VCS hooks, or host configs.
-2. Produce a non-empty diff from `p2_sha` touching **only** allowlisted code/lockfile leaf paths; enforce **refusal atomicity** (denied/aborted edits leave zero stray files, including `.lock`).
+2. Produce a non-empty diff from the frozen pre-build baseline commit (`p2_sha` when `AC=YES`, or `p1_sha` when `AC=NO`) touching **only** allowlisted code/lockfile leaf paths; enforce **refusal atomicity** (denied/aborted edits leave zero stray files, including `.lock`).
 3. Record offline lockfile (`DEPS: NONE` when stdlib-only), run canary-verified secret scan, and build on a copy when `EXT=YES` (live target unchanged).
 4. *H:* approve any scope reopen or non-copy exception.
 
 ### `P4` — Verify (`ACT+RELY`: frozen `candidate_sha` or `"are you sure?"` challenge)
 1. Missing/timed-out check = `NE` (allow 1 retry on `NE`, then escalate). On `"are you sure?"`, re-check `.delivery/logs/` and change verdicts **only** on new proof; otherwise hold.
 2. Export `candidate_sha` to a clean read-only archive rebuild with its lockfile.
-3. Verify `LP-SHA256` matches `policy`, `spec`, and `verify` anchors (`AC=NO`: `verify=N/A`) and verify `diff(p2_sha..candidate_sha)` touches only permitted leaf paths.
-4. Emit `.delivery/verdict.json` containing `{verdict, candidate_sha, anchors:{policy,spec,verify,archive,lockfile}, stamps, checks, review:{independent,by}}`.
-5. Run expected test IDs (`0` fail/skip/truncation outside quarantine), `INV-5` review, diff-scoped mutation testing (`<=10` mutants / `<=90s`) plus missing-invariant probes with explicit dispositions (`FIXED_IN_P3`, `FIXED_IN_P3_AND_REANCHORED_P2`, `TEST_ADDED_IN_P2`, `EQUIVALENT_MUTANT`, `OPERATOR_ACCEPTED_LIMIT`). Reopen `P2` and re-anchor `verify` when adding regression tests.
-6. Run secret and config scan (`.git/config`, `.git/hooks`, repo dotfiles, CI workflows). Confirm `candidate_sha` and `prior_accepted_sha` (`NONE` on slice 1) are retrievable, wipe `tmp/` contents, and report in plain language with zero CLI-punts.
+3. Verify `LP-SHA256` matches `policy`, `spec`, and `verify` anchors (`AC=NO`: `verify=N/A`) and verify `diff(pre_build_sha..candidate_sha)` touches only permitted leaf paths.
+4. Run expected test IDs (`0` fail/skip/truncation outside quarantine), independent zero-context review (cross-family when `EXT|DST|UNA=YES` or `AC=NO`; lone-agent local `AC=YES, EXT=DST=UNA=NO` permitted only with `SELF_REVIEWED` and `review.independent=false`), diff-scoped mutation testing (`<=10` mutants / `<=90s`), and missing-invariant probes with explicit dispositions (`FIXED_IN_P3`, `FIXED_IN_P3_AND_REANCHORED_P2`, `TEST_ADDED_IN_P2`, `EQUIVALENT_MUTANT`, `OPERATOR_ACCEPTED_LIMIT`). Reopen `P2` and re-anchor `verify` when adding regression tests.
+5. Run secret and config scan (`.git/config`, `.git/hooks`, repo dotfiles, CI workflows).
+6. Emit `.delivery/verdict.json` containing `{verdict, candidate_sha, anchors:{policy,spec,verify,archive,lockfile}, stamps, checks, review:{independent,by}}`. Confirm `candidate_sha` and `prior_accepted_sha` (`NONE` on slice 1) are retrievable, wipe `.delivery/tmp/` contents, and report in plain language with zero CLI-punts.
 7. *H:* review `HUMAN` criteria, open limits, and advisory stamps.
 
 ### `P5` — Release (`ACT+RELY`: ONLY when `EXT|DST|UNA=YES`)
